@@ -1,0 +1,32 @@
+services:
+  backend:
+    build:
+      context: ./backend
+    environment:
+      DATABASE_URL: sqlite:///./data/db.sqlite3
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:-change-me-in-production-use-env-file}
+      JWT_ALGORITHM: HS256
+      JWT_EXPIRE_MINUTES: "10080"
+      ALLOWED_ORIGINS: '["http://localhost"]'
+    volumes:
+      - db_data:/app/data
+    restart: unless-stopped
+    networks:
+      - app
+
+  frontend:
+    build:
+      context: ./frontend
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+    networks:
+      - app
+
+volumes:
+  db_data:
+
+networks:
+  app:
